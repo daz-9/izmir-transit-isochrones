@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Raw / cached downloads (reproducible via fetch scripts)
+data/streets/
+data/tiles_cache/
+data/osm_transit_raw.json
+data/osm_stop_tags.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
