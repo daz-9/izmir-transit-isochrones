@@ -1,5 +1,7 @@
 # İzmir Transit Isochrone Map
 
+**[Interactive Map →](https://daz-9.github.io/izmir-transit-isochrones/)**
+
 Street-network walking isochrones for İzmir's rail and ferry network — **Metro (M1)**, **İZBAN**, **Tram (T1 / T2 / T3)**, and **İZDENİZ ferries** — built from OpenStreetMap data.
 
 Instead of drawing simple circles around stations, every polygon is computed along the actual walkable street graph (at **4.8 km/h / 80 m/min**), so water, highways, rail yards, and large parks naturally cut into the walksheds:
@@ -74,7 +76,8 @@ Calculated over **225,041 OSM street nodes** and **263,141 edges** projected in 
 
 ## Interactive Map & GIS Data
 
-- Open [`izmir_transit_isochrones.html`](izmir_transit_isochrones.html) in any browser to toggle the 5-min / 15-min layers, filter by mode, switch between combined and mode-colored bands, and inspect individual stations. Uses keyless Esri basemaps so it works straight from disk.
+- **Live:** [daz-9.github.io/izmir-transit-isochrones](https://daz-9.github.io/izmir-transit-isochrones/)
+- Or open [`izmir_transit_isochrones.html`](izmir_transit_isochrones.html) locally in any browser to toggle the 5-min / 15-min layers, filter by mode, switch between combined and mode-colored bands, and inspect individual stations. Uses keyless Esri basemaps so it works straight from disk.
 - Clean GeoJSON outputs live in [`data/`](data/):
   - `isochrones_5min.geojson` & `isochrones_15min.geojson`
   - `stations.geojson` & `lines.geojson`
