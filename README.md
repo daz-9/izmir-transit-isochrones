@@ -60,6 +60,35 @@ Instead of drawing simple circles around stations, every polygon is computed alo
 
 ---
 
+## Planned / Under Construction Impact (Toggleable on Live Map)
+
+### M2 Metro — Full Corridor (Üçyol → Buca → Fuar İzmir)
+| With Stations | Walksheds Only |
+| --- | --- |
+| ![M2 Full Corridor with stations](renders/with_nodes/10_m2_full_buca_fuar.png) | ![M2 Full Corridor without stations](renders/without_nodes/10_m2_full_buca_fuar.png) |
+
+### M2 Metro — Buca Center & DEÜ Tınaztepe
+| With Stations | Walksheds Only |
+| --- | --- |
+| ![Buca Center & DEÜ Tınaztepe with stations](renders/with_nodes/11_m2_buca_center.png) | ![Buca Center & DEÜ Tınaztepe without stations](renders/without_nodes/11_m2_buca_center.png) |
+
+### M2 Metro — Stage 2 (Çamlıpınar, Gediz & Fuar İzmir)
+| With Stations | Walksheds Only |
+| --- | --- |
+| ![M2 Stage 2 with stations](renders/with_nodes/12_m2_stage2_fuar.png) | ![M2 Stage 2 without stations](renders/without_nodes/12_m2_stage2_fuar.png) |
+
+### M2 Metro — Üçyol, Zafertepe & Şirinyer
+| With Stations | Walksheds Only |
+| --- | --- |
+| ![Üçyol, Zafertepe & Şirinyer with stations](renders/with_nodes/13_m2_ucyol_sirinyer.png) | ![Üçyol, Zafertepe & Şirinyer without stations](renders/without_nodes/13_m2_ucyol_sirinyer.png) |
+
+### Planned İKÇÜ İZBAN Station
+| With Stations | Walksheds Only |
+| --- | --- |
+| ![Planned İKÇÜ İZBAN Station with stations](renders/with_nodes/14_ikcu_izban.png) | ![Planned İKÇÜ İZBAN Station without stations](renders/without_nodes/14_ikcu_izban.png) |
+
+---
+
 ## Coverage Summary
 
 Calculated over **225,041 OSM street nodes** and **263,141 edges** projected in `EPSG:32635` (UTM Zone 35N). All **126** operating stations and ferry piers snapped to the walkable network.
@@ -70,7 +99,10 @@ Calculated over **225,041 OSM street nodes** and **263,141 edges** projected in 
 | İZBAN (Urban Rail) | 41 | 8.80 km² | 61.80 km² |
 | Tram (T1 / T2 / T3) | 50 | 9.71 km² | 33.26 km² |
 | Ferry (İZDENİZ) | 11 | 1.72 km² | 14.66 km² |
-| **Combined (union)** | **126** | **23.41 km²** | **104.35 km²** |
+| **Combined (operating)** | **126** | **23.41 km²** | **104.35 km²** |
+| *M2 Metro (planned toggle)* | *14* | *3.57 km² (+3.21 net new)* | *22.26 km² (+14.30 net new)* |
+| *İKÇÜ İZBAN (planned toggle)* | *1* | *0.24 km² (+0.24 net new)* | *1.88 km² (+1.25 net new)* |
+| **Combined (with planned)** | **141** | **26.86 km² (+3.46 net new)** | **119.90 km² (+15.55 net new)** |
 
 ---
 
@@ -85,7 +117,8 @@ Calculated over **225,041 OSM street nodes** and **263,141 edges** projected in 
 
 ## Data Notes
 
-- **Operating lines only:** proposed/under-construction metro stations (e.g., Buca and Gaziemir extensions) were filtered out so Metro covers the 24 operating M1 stations.
+- **Operating lines by default:** proposed/under-construction metro stations are excluded from the baseline layer so Metro covers the 24 operating M1 stations.
+- **Planned / under-construction toggles:** the interactive map includes optional toggles for **M2 Metro (Üçyol–Çamlıkule–Fuar İzmir, 14 stations)** using the real OSM `construction=subway` tunnel alignment, and the planned **Katip Çelebi Üniversitesi (İKÇÜ) İZBAN** station using the midpoint of the two mapped OSM platforms.
 - **Ferries:** international Aegean routes and cargo piers (`Aliaport`, `Ulusoy`, etc.) were excluded.
 - **Small interior holes:** some small gaps inside the walksheds are simply block-center artifacts from buffering perimeter streets (`38 m` / `45 m`) rather than missing streets; larger gaps correspond to real barriers like Kültürpark, Alsancak Port, rail yards, campuses, and steep hills.
 

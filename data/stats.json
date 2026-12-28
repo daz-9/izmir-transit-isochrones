@@ -27,5 +27,42 @@
       "ferry": 14.66,
       "all": 104.35
     }
+  },
+  "planned_station_counts": {
+    "planned_m2": 14,
+    "planned_ikcu": 1,
+    "total": 15
+  },
+  "planned_area_km2": {
+    "5": {
+      "planned_m2": 3.57,
+      "planned_ikcu": 0.24,
+      "planned_all": 3.81
+    },
+    "15": {
+      "planned_m2": 22.26,
+      "planned_ikcu": 1.88,
+      "planned_all": 24.14
+    }
+  },
+  "with_planned_area_km2": {
+    "5": 26.86,
+    "15": 119.9
+  },
+  "net_gain_km2": {
+    "5": 3.45,
+    "15": 15.55
+  },
+  "net_gain_by_planned": {
+    "5": {
+      "planned_m2": 3.21,
+      "planned_ikcu": 0.24,
+      "both": 3.46
+    },
+    "15": {
+      "planned_m2": 14.3,
+      "planned_ikcu": 1.25,
+      "both": 15.55
+    }
   }
 }

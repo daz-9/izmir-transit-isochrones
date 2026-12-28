@@ -9,6 +9,7 @@ data/streets/
 data/tiles_cache/
 data/osm_transit_raw.json
 data/osm_stop_tags.json
+data/osm_planned_raw.json
 
 # OS / Editor
 .DS_Store

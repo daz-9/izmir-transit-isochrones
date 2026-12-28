@@ -18,6 +18,10 @@ def main():
     lines = load_json("lines.geojson")
     iso5 = load_json("isochrones_5min.geojson")
     iso15 = load_json("isochrones_15min.geojson")
+    planned_stations = load_json("planned_stations.geojson")
+    planned_lines = load_json("planned_lines.geojson")
+    planned_iso5 = load_json("isochrones_planned_5min.geojson")
+    planned_iso15 = load_json("isochrones_planned_15min.geojson")
     stats = load_json("stats.json")
 
     data_js_path = os.path.join(DATA_DIR, "map_data.js")
@@ -26,6 +30,10 @@ def main():
         f.write("window.LINES = " + json.dumps(lines, ensure_ascii=False) + ";\n")
         f.write("window.ISO5 = " + json.dumps(iso5, ensure_ascii=False) + ";\n")
         f.write("window.ISO15 = " + json.dumps(iso15, ensure_ascii=False) + ";\n")
+        f.write("window.PLANNED_STATIONS = " + json.dumps(planned_stations, ensure_ascii=False) + ";\n")
+        f.write("window.PLANNED_LINES = " + json.dumps(planned_lines, ensure_ascii=False) + ";\n")
+        f.write("window.PLANNED_ISO5 = " + json.dumps(planned_iso5, ensure_ascii=False) + ";\n")
+        f.write("window.PLANNED_ISO15 = " + json.dumps(planned_iso15, ensure_ascii=False) + ";\n")
         f.write("window.STATS = " + json.dumps(stats, ensure_ascii=False) + ";\n")
 
     html = f"""<!DOCTYPE html>
@@ -311,6 +319,26 @@ def main():
       </div>
 
       <div class="section">
+        <div class="section-title">Planned / Under Construction</div>
+        <label class="check-row">
+          <span class="check-left">
+            <input type="checkbox" id="chkPlannedM2" />
+            <span class="swatch dot" style="background:#a855f7;"></span>
+            <span>M2 Metro (Üçyol–Fuar İzmir)</span>
+          </span>
+          <span class="badge" id="cnt-planned-m2"></span>
+        </label>
+        <label class="check-row">
+          <span class="check-left">
+            <input type="checkbox" id="chkPlannedIKCU" />
+            <span class="swatch dot" style="background:#06b6d4;"></span>
+            <span>İKÇÜ İZBAN Station</span>
+          </span>
+          <span class="badge">1 stop</span>
+        </label>
+      </div>
+
+      <div class="section">
         <div class="section-title">Overlays</div>
         <label class="check-row">
           <span class="check-left">
@@ -328,9 +356,10 @@ def main():
 
       <div class="section">
         <div class="section-title">View</div>
-        <div class="seg-group">
-          <button class="seg-btn active" id="viewCore">Core İzmir</button>
-          <button class="seg-btn" id="viewFull">Full Corridor</button>
+        <div class="seg-group three">
+          <button class="seg-btn active" id="viewCore">Core</button>
+          <button class="seg-btn" id="viewM2">Buca / M2</button>
+          <button class="seg-btn" id="viewFull">Full</button>
         </div>
         <div class="seg-group three" style="margin-top:6px;">
           <button class="seg-btn active" id="baseDark">Dark</button>
@@ -365,13 +394,19 @@ def main():
     const LINES = window.LINES;
     const ISO5 = window.ISO5;
     const ISO15 = window.ISO15;
+    const PLANNED_STATIONS = window.PLANNED_STATIONS;
+    const PLANNED_LINES = window.PLANNED_LINES;
+    const PLANNED_ISO5 = window.PLANNED_ISO5;
+    const PLANNED_ISO15 = window.PLANNED_ISO15;
     const STATS = window.STATS;
 
     const MODE_META = {{
-      metro:      {{ label: "Metro",      color: "#ef4444" }},
-      urban_rail: {{ label: "İZBAN",      color: "#3b82f6" }},
-      tram:       {{ label: "Tram",       color: "#22c55e" }},
-      ferry:      {{ label: "Ferry",      color: "#eab308" }}
+      metro:        {{ label: "Metro",          color: "#ef4444" }},
+      urban_rail:   {{ label: "İZBAN",          color: "#3b82f6" }},
+      tram:         {{ label: "Tram",           color: "#22c55e" }},
+      ferry:        {{ label: "Ferry",          color: "#eab308" }},
+      planned_m2:   {{ label: "M2 (Planned)",   color: "#a855f7" }},
+      planned_ikcu: {{ label: "İKÇÜ (Planned)", color: "#06b6d4" }}
     }};
 
     const map = L.map("map", {{
@@ -438,17 +473,37 @@ def main():
     }}
 
     function renderStats() {{
-      const a5 = (STATS.area_km2["5"] && STATS.area_km2["5"].all) || 0;
-      const a15 = (STATS.area_km2["15"] && STATS.area_km2["15"].all) || 0;
-      document.getElementById("area5Badge").textContent = a5.toFixed(1) + " km²";
-      document.getElementById("area15Badge").textContent = a15.toFixed(1) + " km²";
-      document.getElementById("stat5").textContent = a5.toFixed(1);
-      document.getElementById("stat15").textContent = a15.toFixed(1);
+      const showM2 = document.getElementById("chkPlannedM2").checked;
+      const showIKCU = document.getElementById("chkPlannedIKCU").checked;
+      const base5 = (STATS.area_km2["5"] && STATS.area_km2["5"].all) || 0;
+      const base15 = (STATS.area_km2["15"] && STATS.area_km2["15"].all) || 0;
+      let a5 = base5;
+      let a15 = base15;
+      const g5 = (STATS.net_gain_by_planned && STATS.net_gain_by_planned["5"]) || {{ planned_m2: 3.21, planned_ikcu: 0.24, both: 3.46 }};
+      const g15 = (STATS.net_gain_by_planned && STATS.net_gain_by_planned["15"]) || {{ planned_m2: 14.30, planned_ikcu: 1.25, both: 15.55 }};
+      if (showM2 && showIKCU) {{
+        a5 = base5 + g5.both;
+        a15 = base15 + g15.both;
+      }} else if (showM2) {{
+        a5 = base5 + g5.planned_m2;
+        a15 = base15 + g15.planned_m2;
+      }} else if (showIKCU) {{
+        a5 = base5 + g5.planned_ikcu;
+        a15 = base15 + g15.planned_ikcu;
+      }}
+      const delta5 = a5 - base5;
+      const delta15 = a15 - base15;
+      document.getElementById("area5Badge").textContent = base5.toFixed(1) + " km²";
+      document.getElementById("area15Badge").textContent = base15.toFixed(1) + " km²";
+      document.getElementById("stat5").textContent = delta5 > 0.05 ? `${{a5.toFixed(1)}} (+${{delta5.toFixed(1)}})` : a5.toFixed(1);
+      document.getElementById("stat15").textContent = delta15 > 0.05 ? `${{a15.toFixed(1)}} (+${{delta15.toFixed(1)}})` : a15.toFixed(1);
       ["metro", "urban_rail", "tram", "ferry"].forEach(m => {{
         const c = (STATS.station_counts && STATS.station_counts[m]) || 0;
         const el = document.getElementById("cnt-" + m);
         if (el) el.textContent = c + " stops";
       }});
+      const m2El = document.getElementById("cnt-planned-m2");
+      if (m2El) m2El.textContent = ((STATS.planned_station_counts && STATS.planned_station_counts.planned_m2) || 14) + " stops";
     }}
 
     function renderIsochrones() {{
@@ -511,6 +566,37 @@ def main():
 
       if (show15) addGroup(ISO15, layerIso15, 15, "iso15Pane");
       if (show5) addGroup(ISO5, layerIso5, 5, "iso5Pane");
+
+      // Planned layers (M2 & IKCU)
+      const showM2 = document.getElementById("chkPlannedM2").checked;
+      const showIKCU = document.getElementById("chkPlannedIKCU").checked;
+      function addPlannedGroup(geojson, groupLayer, minutes, paneName) {{
+        geojson.features.forEach(ft => {{
+          const m = ft.properties.mode;
+          if ((m === "planned_m2" && !showM2) || (m === "planned_ikcu" && !showIKCU)) return;
+          if (m !== "planned_m2" && m !== "planned_ikcu") return;
+          const col = MODE_META[m].color;
+          L.geoJSON(ft, {{
+            pane: paneName,
+            style: {{
+              color: col,
+              weight: minutes === 15 ? 1.5 : 1.8,
+              dashArray: "5,4",
+              opacity: 0.92,
+              fillColor: col,
+              fillOpacity: minutes === 15 ? 0.22 : 0.44
+            }},
+            onEachFeature: (f, layer) => {{
+              layer.bindTooltip(
+                `<strong>${{f.properties.label}}</strong><br/>Area: ${{f.properties.area_km2}} km²`,
+                {{ sticky: true }}
+              );
+            }}
+          }}).addTo(groupLayer);
+        }});
+      }}
+      if (show15 && (showM2 || showIKCU)) addPlannedGroup(PLANNED_ISO15, layerIso15, 15, "iso15Pane");
+      if (show5 && (showM2 || showIKCU)) addPlannedGroup(PLANNED_ISO5, layerIso5, 5, "iso5Pane");
     }}
 
     function renderLines() {{
@@ -537,15 +623,39 @@ def main():
           }}
         }}).addTo(layerLines);
       }});
+      if (document.getElementById("chkPlannedM2").checked) {{
+        PLANNED_LINES.features.forEach(ft => {{
+          L.geoJSON(ft, {{
+            pane: "linesPane",
+            style: {{
+              color: "#a855f7",
+              weight: 3.0,
+              opacity: 0.95,
+              dashArray: "7,6"
+            }},
+            onEachFeature: (f, layer) => {{
+              layer.bindTooltip(`<strong>M2 (Under Construction)</strong>: ${{f.properties.name || ""}}`, {{ sticky: true }});
+            }}
+          }}).addTo(layerLines);
+        }});
+      }}
     }}
 
     function renderStations() {{
       layerStations.clearLayers();
       if (!document.getElementById("chkStations").checked) return;
       const activeModes = getActiveModes();
-      STATIONS.features.forEach(ft => {{
+      const showM2 = document.getElementById("chkPlannedM2").checked;
+      const showIKCU = document.getElementById("chkPlannedIKCU").checked;
+      const allStations = STATIONS.features.concat(
+        PLANNED_STATIONS.features.filter(ft => {{
+          const m = ft.properties.mode;
+          return (m === "planned_m2" && showM2) || (m === "planned_ikcu" && showIKCU);
+        }})
+      );
+      allStations.forEach(ft => {{
         const m = ft.properties.mode;
-        if (!activeModes.has(m)) return;
+        if (!ft.properties.planned && !activeModes.has(m)) return;
         const meta = MODE_META[m] || {{ label: m, color: "#cbd5e1" }};
         const [lon, lat] = ft.geometry.coordinates;
         const marker = L.circleMarker([lat, lon], {{
@@ -570,6 +680,7 @@ def main():
     }}
 
     function refreshAll() {{
+      renderStats();
       renderIsochrones();
       renderLines();
       renderStations();
@@ -580,6 +691,8 @@ def main():
     document.getElementById("chk15").addEventListener("change", renderIsochrones);
     document.getElementById("chkLines").addEventListener("change", renderLines);
     document.getElementById("chkStations").addEventListener("change", renderStations);
+    document.getElementById("chkPlannedM2").addEventListener("change", refreshAll);
+    document.getElementById("chkPlannedIKCU").addEventListener("change", refreshAll);
     document.querySelectorAll(".mode-chk").forEach(el => el.addEventListener("change", refreshAll));
 
     document.getElementById("styleCombined").addEventListener("click", () => {{
@@ -597,14 +710,16 @@ def main():
 
     document.getElementById("viewCore").addEventListener("click", () => {{
       map.flyTo([38.43, 27.13], 12);
-      document.getElementById("viewCore").classList.add("active");
-      document.getElementById("viewFull").classList.remove("active");
+      ["viewCore", "viewM2", "viewFull"].forEach(id => document.getElementById(id).classList.toggle("active", id === "viewCore"));
+    }});
+    document.getElementById("viewM2").addEventListener("click", () => {{
+      map.flyTo([38.378, 27.156], 13);
+      ["viewCore", "viewM2", "viewFull"].forEach(id => document.getElementById(id).classList.toggle("active", id === "viewM2"));
     }});
     document.getElementById("viewFull").addEventListener("click", () => {{
       const bounds = L.geoJSON(STATIONS).getBounds();
       map.flyToBounds(bounds.pad(0.08));
-      document.getElementById("viewFull").classList.add("active");
-      document.getElementById("viewCore").classList.remove("active");
+      ["viewCore", "viewM2", "viewFull"].forEach(id => document.getElementById(id).classList.toggle("active", id === "viewFull"));
     }});
 
     function setBasemap(key, btnId) {{
